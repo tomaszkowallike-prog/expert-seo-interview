@@ -1,0 +1,11 @@
+create table public.seo_interviews (id uuid primary key default gen_random_uuid(), owner uuid not null default auth.uid(), token uuid unique not null default gen_random_uuid(), client text not null, topic text not null, website text not null default '', questions jsonb not null, answers jsonb, submitted_at timestamptz, created_at timestamptz default now());
+alter table public.seo_interviews enable row level security;
+revoke all on public.seo_interviews from anon, authenticated;
+grant select,insert,update,delete on public.seo_interviews to authenticated;
+create policy seo_owner on public.seo_interviews for all to authenticated using (owner=auth.uid()) with check (owner=auth.uid());
+create function public.seo_get_interview(p_token uuid) returns jsonb language sql security definer set search_path='' as $$ select jsonb_build_object('client',client,'topic',topic,'questions',questions,'submitted',submitted_at is not null) from public.seo_interviews where token=p_token; $$;
+create function public.seo_submit_interview(p_token uuid,p_answers jsonb) returns boolean language plpgsql security definer set search_path='' as $$ begin if jsonb_typeof(p_answers) is distinct from 'array' or octet_length(p_answers::text)>200000 then raise exception 'Invalid answers'; end if; if exists(select 1 from jsonb_array_elements(p_answers) a where jsonb_typeof(a)<>'string') then raise exception 'Invalid answers'; end if; update public.seo_interviews set answers=p_answers,submitted_at=now() where token=p_token and submitted_at is null and jsonb_array_length(questions)=jsonb_array_length(p_answers); return found; end; $$;
+revoke all on function public.seo_get_interview(uuid) from public;
+revoke all on function public.seo_submit_interview(uuid,jsonb) from public;
+grant execute on function public.seo_get_interview(uuid) to anon,authenticated;
+grant execute on function public.seo_submit_interview(uuid,jsonb) to anon,authenticated;
