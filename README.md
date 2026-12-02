@@ -1,1 +1,2 @@
-Wersja 5.0. Podmień index.html na GitHub Pages oraz index.ts w istniejącej funkcji seo-api i kliknij Deploy updates. Zachowaj Secrets i ustawienia autoryzacji. Jeden przycisk uruchamia pobieranie źródeł, generowanie i weryfikację. Limit AI 100 s na wywołanie; brak automatycznych ponowień, aby uniknąć podwójnych kosztów. Testy integracyjne wymagają wdrożenia.
+# Aktualizacja 6.0
+Podmień kod funkcji seo-api w Supabase plikiem supabase/functions/seo-api/index.ts i wybierz Deploy updates. HTML pozostaje identyczny z wersją 5.0. Dodano stałe instrukcje stylistyczne i wewnętrzną korektę artykułów. Liczenie fraz i znaków przez model nie jest gwarantowane; brak osobnego walidatora. Nie zmieniaj Secrets ani bazy.
